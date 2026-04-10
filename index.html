@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viking vs Glimt — Kampanalyse</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --v: #1B3A6B;
+  --v-mid: #2a5299;
+  --v-light: #4a82d4;
+  --g: #F0C430;
+  --g-dark: #c9a020;
+  --cl: #7b6fc4;
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #161616;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --text: #ffffff;
+  --text2: #cccccc;
+  --text3: #888888;
+  --text4: #444444;
+  --green: #4caf50;
+  --red: #e05555;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 32px; height: 56px;
+  gap: 0;
+}
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text3); margin-right: 32px; white-space: nowrap;
+}
+.nav-tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+.nav-tab {
+  background: none; border: none; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text4);
+  padding: 0 16px; height: 56px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--text); border-bottom-color: var(--g); }
+
+/* HERO */
+.hero {
+  background: linear-gradient(180deg, #0d0d0d 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 56px 32px 48px;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 24px;
+  max-width: 1200px; margin: 0 auto;
+}
+.hero-team { display: flex; flex-direction: column; }
+.hero-team.v { align-items: flex-start; }
+.hero-team.g { align-items: flex-end; }
+.hero-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 8px;
+}
+.hero-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 64px; font-weight: 900;
+  text-transform: uppercase; line-height: 1;
+}
+.hero-name.v { color: var(--v-mid); }
+.hero-name.g { color: var(--g); }
+.hero-record {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700; margin-top: 6px;
+}
+.hero-record.v { color: var(--v-light); }
+.hero-record.g { color: var(--g-dark); }
+.hero-meta { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.hero-center { text-align: center; }
+.hero-vs {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 32px; font-weight: 900;
+  color: var(--text4); letter-spacing: 0.1em;
+}
+.hero-info { font-size: 12px; color: var(--text4); margin-top: 8px; line-height: 1.8; }
+
+/* SECTIONS */
+.section { display: none; max-width: 1200px; margin: 0 auto; padding: 40px 32px; }
+.section.active { display: block; }
+
+/* SECTION HEADER */
+.sec-header { margin-bottom: 32px; }
+.sec-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px; font-weight: 800;
+  text-transform: uppercase; color: var(--text);
+}
+.sec-title em { font-style: normal; color: var(--g); }
+.sec-sub { font-size: 13px; color: var(--text3); margin-top: 4px; letter-spacing: 0.05em; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 24px;
+}
+.card-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+}
+
+/* GRID LAYOUTS */
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+
+/* STAT COMPARISON */
+.stat-compare-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+.stat-compare-header { display: grid; grid-template-columns: 1fr 160px 1fr; gap: 12px; margin-bottom: 20px; }
+.sch-v { text-align: right; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--v-light); text-transform: uppercase; }
+.sch-g { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--g); text-transform: uppercase; }
+.stat-row { display: grid; grid-template-columns: 1fr 160px 1fr; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sv { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--v-light); text-align: right; line-height: 1; }
+.sg { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--g); line-height: 1; }
+.sg.cl { color: var(--cl); }
+.ss { font-size: 10px; color: var(--text3); text-align: right; margin-top: 1px; }
+.ssr { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.smid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.slbl { font-size: 10px; color: var(--text3); text-align: center; letter-spacing: 0.05em; text-transform: uppercase; }
+.bar { width: 100%; height: 4px; background: var(--bg3); border-radius: 2px; display: flex; overflow: hidden; }
+.bv { background: var(--v-light); height: 100%; }
+.bg2c { background: var(--g); height: 100%; }
+.bg2c.cl { background: var(--cl); }
+
+/* INSIGHT */
+.insight {
+  background: var(--bg3); border-left: 3px solid var(--g);
+  padding: 16px 20px; border-radius: 0 6px 6px 0; margin-top: 20px;
+}
+.insight.v { border-left-color: var(--v-light); }
+.ins-label { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; color: var(--g); text-transform: uppercase; margin-bottom: 6px; }
+.insight.v .ins-label { color: var(--v-light); }
+.ins-text { font-size: 13px; color: var(--text2); line-height: 1.6; font-weight: 300; }
+.ins-text strong { color: var(--text); font-weight: 500; }
+
+/* BIG METRIC */
+.big-metric { text-align: center; }
+.bm-val { font-family: 'Barlow Condensed', sans-serif; font-size: 48px; font-weight: 800; line-height: 1; }
+.bm-val.v { color: var(--v-light); }
+.bm-val.g { color: var(--g); }
+.bm-val.n { color: var(--text2); }
+.bm-val.cl { color: var(--cl); }
+.bm-label { font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 6px; }
+.bm-sub { font-size: 11px; color: var(--text4); margin-top: 3px; }
+
+/* FORM DOTS */
+.form-row { display: flex; gap: 6px; margin: 8px 0 4px; }
+.fdot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; }
+.fw { background: #1a2e1a; color: var(--green); border: 1px solid #253a25; }
+.fl { background: #2e1a1a; color: var(--red); border: 1px solid #3a2525; }
+.fd { background: var(--bg3); color: var(--text3); border: 1px solid var(--border2); }
+
+/* TWO COL COMPARE */
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.col-head { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; }
+.fr { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #161616; }
+.fk { font-size: 11px; color: var(--text3); }
+.fval { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; }
+.fval.v { color: var(--v-light); }
+.fval.g { color: var(--g); }
+.fval.cl { color: var(--cl); }
+
+/* H2H */
+.h2h-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.h2h-left {}
+.h2h-date { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; margin-bottom: 5px; }
+.h2h-match { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; color: var(--text2); margin-bottom: 3px; }
+.h2h-detail { font-size: 11px; color: var(--text3); }
+.h2h-score { font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 900; line-height: 1; }
+
+/* SCENARIO */
+.scen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.scen { border-radius: 8px; padding: 20px; }
+.scen.a { background: #08101e; border: 1px solid #1a2e4a; }
+.scen.b { background: #1a1200; border: 1px solid #3a2c00; }
+.scen-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px; }
+.scen.a .scen-tag { color: var(--v-light); }
+.scen.b .scen-tag { color: var(--g); }
+.scen-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.1; }
+.scen-text { font-size: 12px; color: var(--text2); line-height: 1.55; font-weight: 300; }
+.scen-text strong { color: var(--text); font-weight: 500; }
+
+/* TAKTISK CARDS */
+.tact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.tact-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.tact-num { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; }
+.tact-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--v-light); text-transform: uppercase; line-height: 1.05; margin-bottom: 8px; }
+.tact-stat { font-size: 11px; color: var(--text2); font-weight: 500; margin-bottom: 6px; }
+.tact-body { font-size: 11px; color: var(--text3); line-height: 1.5; }
+.tact-body strong { color: var(--text2); font-weight: 500; }
+
+/* CHART WRAPPER */
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap.h300 { height: 300px; }
+.chart-wrap.h260 { height: 260px; }
+
+/* TOGGLE */
+.toggle-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.toggle-btn {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 6px 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text3); cursor: pointer;
+  transition: all 0.15s;
+}
+.toggle-btn:hover { color: var(--text2); }
+.toggle-btn.active.v { background: rgba(74,130,212,0.15); border-color: var(--v-light); color: var(--v-light); }
+.toggle-btn.active.g { background: rgba(240,196,48,0.12); border-color: var(--g); color: var(--g); }
+.toggle-btn.active.both { background: var(--bg3); border-color: var(--text3); color: var(--text2); }
+
+/* BADGE */
+.badge { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
+.bel { background: #192414; color: var(--green); border: 1px solid #253a1e; }
+.bcl { background: #18182e; color: var(--cl); border: 1px solid #252540; }
+
+/* VERDICT BOX */
+.verdict-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 20px; }
+.verdict-label { font-size: 10px; font-weight: 600; letter-spacing: 0.2em; color: var(--g); text-transform: uppercase; margin-bottom: 10px; }
+.verdict-text { font-size: 15px; color: var(--text2); line-height: 1.7; font-weight: 300; }
+.verdict-text strong { color: var(--text); font-weight: 500; }
+
+/* CTA */
+.cta-row { text-align: center; padding: 24px 0 8px; border-top: 1px solid var(--border); margin-top: 24px; }
+.cta-text { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g); }
+.source { font-size: 11px; color: var(--text4); margin-top: 8px; }
+
+/* RADAR */
+.radar-container { display: flex; gap: 24px; align-items: center; }
+.radar-legend { display: flex; flex-direction: column; gap: 10px; min-width: 160px; }
+.rl-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text3); }
+.rl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; text-align: center; }
+  .hero-team.g { align-items: flex-start; }
+  .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  .twocol, .scen-grid, .tact-grid { grid-template-columns: 1fr; }
+  .stat-row, .stat-compare-header { grid-template-columns: 80px 1fr 80px; }
+  .sv, .sg { font-size: 22px; }
+  section { padding: 24px 16px; }
+  nav { padding: 0 16px; }
+  .hero { padding: 32px 16px; }
+}
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 24px 32px; text-align: center; font-size: 11px; color: var(--text4); max-width: 1200px; margin: 40px auto 0; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Ask Christiansen</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('oversikt')">Oversikt</button>
+    <button class="nav-tab" onclick="showSection('offensiv')">Offensiv</button>
+    <button class="nav-tab" onclick="showSection('defensiv')">Defensiv</button>
+    <button class="nav-tab" onclick="showSection('spillestil')">Spillestil</button>
+    <button class="nav-tab" onclick="showSection('glimt-cl')">Glimt: EL vs CL</button>
+    <button class="nav-tab" onclick="showSection('h2h')">H2H</button>
+    <button class="nav-tab" onclick="showSection('taktisk')">Taktisk analyse</button>
+    <button class="nav-tab" onclick="showSection('verdict')">Verdict</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="background:var(--bg2); border-bottom:1px solid var(--border);">
+<div class="hero">
+  <div class="hero-team v">
+    <div class="hero-badge">Hjemmelag · Eliteserien 2026</div>
+    <div class="hero-name v">Viking FK</div>
+    <div class="hero-record v">23–5–3</div>
+    <div class="hero-meta">31 Eliteserien-kamper analysert</div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="fdot fw">V</div><div class="fdot fw">V</div><div class="fdot fl">T</div><div class="fdot fw">V</div><div class="fdot fw">V</div>
+    </div>
+  </div>
+  <div class="hero-center">
+    <div class="hero-vs">VS</div>
+    <div class="hero-info">Lørdag 11. april 2026<br>Viking Stadion, Stavanger<br>Eliteserien · Runde 4</div>
+  </div>
+  <div class="hero-team g">
+    <div class="hero-badge">Bortelag · Eliteserien + CL 2025/26</div>
+    <div class="hero-name g">Bodø/Glimt</div>
+    <div class="hero-record g">21–4–4</div>
+    <div class="hero-meta">29 Eliteserien-kamper analysert</div>
+    <div class="form-row" style="margin-top:10px; justify-content:flex-end;">
+      <div class="fdot fw">V</div><div class="fdot fl">T</div><div class="fdot fw">V</div><div class="fdot fw">V</div><div class="fdot fw">V</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- OVERSIKT -->
+<section class="section active" id="oversikt">
+  <div class="sec-header">
+    <div class="sec-title">Sesong<em>oversikt</em></div>
+    <div class="sec-sub">Eliteserien-snitt · Data fra Wyscout</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card big-metric">
+      <div class="card-label">Mål per kamp</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val v">2.55</div><div class="bm-sub" style="color:var(--v-light);">Viking</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val g">2.90</div><div class="bm-sub" style="color:var(--g-dark);">Glimt</div></div>
+      </div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">xG per kamp</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val v">2.06</div><div class="bm-sub" style="color:var(--v-light);">Viking</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val g">2.63</div><div class="bm-sub" style="color:var(--g-dark);">Glimt</div></div>
+      </div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">Snitt totalmål/kamp</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val n">3.68</div><div class="bm-sub">Viking</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val n">3.86</div><div class="bm-sub">Glimt</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card big-metric">
+      <div class="card-label">Innslupne/kamp</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val v">1.13</div><div class="bm-sub" style="color:var(--v-light);">Viking</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val g">0.97</div><div class="bm-sub" style="color:var(--g-dark);">Glimt</div></div>
+      </div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">Clean sheets</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val v">32%</div><div class="bm-sub" style="color:var(--v-light);">10/31</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val g">41%</div><div class="bm-sub" style="color:var(--g-dark);">12/29</div></div>
+      </div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">Over 2.5 mål</div>
+      <div style="display:flex;justify-content:space-around;align-items:baseline;margin-top:8px;">
+        <div><div class="bm-val v">74%</div><div class="bm-sub" style="color:var(--v-light);">Viking</div></div>
+        <div style="font-size:20px;color:var(--text4);">—</div>
+        <div><div class="bm-val g">76%</div><div class="bm-sub" style="color:var(--g-dark);">Glimt</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-label">Radar — offensiv og defensiv profil</div>
+    <div class="radar-container">
+      <div class="chart-wrap h300" style="flex:1;">
+        <canvas id="radarChart" role="img" aria-label="Radar chart comparing Viking and Glimt across key metrics"></canvas>
+      </div>
+      <div class="radar-legend">
+        <div class="rl-item"><div class="rl-dot" style="background:var(--v-light);opacity:0.8;"></div>Viking FK</div>
+        <div class="rl-item"><div class="rl-dot" style="background:var(--g);opacity:0.8;"></div>FK Bodø/Glimt</div>
+        <div style="font-size:11px;color:var(--text4);margin-top:12px;line-height:1.6;">Normalisert 0–10<br>basert på Eliteserien-snitt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="ins-label">Oppsummering</div>
+    <div class="ins-text">Glimt er statistisk favoritt med høyere xG, bedre defensiv og mer kontrollert pasningsspill. Men <strong>Viking overperformerer sin xG med +0.49 per kamp</strong> — nesten dobbelt Glimts +0.27. Dette er en matchup som passer Viking bedre enn tabellen tilsier.</div>
+  </div>
+</section>
+
+<!-- OFFENSIV -->
+<section class="section" id="offensiv">
+  <div class="sec-header">
+    <div class="sec-title"><em>Offensiv</em> profil</div>
+    <div class="sec-sub">Mål, xG, sjanser og kontringer · Eliteserien-snitt</div>
+  </div>
+
+  <div class="stat-compare-wrap">
+    <div class="stat-compare-header"><div class="sch-v">Viking FK</div><div></div><div class="sch-g">FK Bodø/Glimt</div></div>
+    <div class="stat-row">
+      <div><div class="sv">2.55</div><div class="ss">mål/kamp</div></div>
+      <div class="smid"><div class="slbl">Mål/kamp</div><div class="bar"><div class="bv" style="width:47%"></div><div class="bg2c" style="width:53%"></div></div></div>
+      <div><div class="sg">2.90</div><div class="ssr">mål/kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">2.06</div><div class="ss">xG/kamp</div></div>
+      <div class="smid"><div class="slbl">xG/kamp</div><div class="bar"><div class="bv" style="width:44%"></div><div class="bg2c" style="width:56%"></div></div></div>
+      <div><div class="sg">2.63</div><div class="ssr">xG/kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">+0.49</div><div class="ss">over xG</div></div>
+      <div class="smid"><div class="slbl">Overperformerer xG</div><div class="bar"><div class="bv" style="width:65%"></div><div class="bg2c" style="width:35%"></div></div></div>
+      <div><div class="sg">+0.27</div><div class="ssr">over xG</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">0.97</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Kontringer/kamp</div><div class="bar"><div class="bv" style="width:62%"></div><div class="bg2c" style="width:38%"></div></div></div>
+      <div><div class="sg">0.59</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">32.2</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Posisjonsangrep</div><div class="bar"><div class="bv" style="width:44%"></div><div class="bg2c" style="width:56%"></div></div></div>
+      <div><div class="sg">40.2</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">14.8</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Skudd/kamp</div><div class="bar"><div class="bv" style="width:47%"></div><div class="bg2c" style="width:53%"></div></div></div>
+      <div><div class="sg">17.0</div><div class="ssr">per kamp</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-label">xG per kamp — sesongutvikling (indeks)</div>
+    <div class="chart-wrap h260">
+      <canvas id="xgChart" role="img" aria-label="Line chart showing xG trend for Viking and Glimt"></canvas>
+    </div>
+  </div>
+
+  <div class="insight v">
+    <div class="ins-label">Nøkkelobs.</div>
+    <div class="ins-text">Viking overperformerer sin xG nesten dobbelt så mye som Glimt (+0.49 vs +0.27 per kamp). Glimt skaper langt mer — men <strong>Viking er mer kliniske når sjansen byr seg</strong>. Spørsmålet er om det er vedvarende kvalitet eller varians.</div>
+  </div>
+</section>
+
+<!-- DEFENSIV -->
+<section class="section" id="defensiv">
+  <div class="sec-header">
+    <div class="sec-title"><em>Defensiv</em> og disiplin</div>
+    <div class="sec-sub">Forsvarsspill og Vikings disiplinære risiko · Eliteserien-snitt</div>
+  </div>
+
+  <div class="stat-compare-wrap">
+    <div class="stat-compare-header"><div class="sch-v">Viking FK</div><div></div><div class="sch-g">FK Bodø/Glimt</div></div>
+    <div class="stat-row">
+      <div><div class="sv">1.13</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Innslupne mål</div><div class="bar"><div class="bv" style="width:54%"></div><div class="bg2c" style="width:46%"></div></div></div>
+      <div><div class="sg">0.97</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">10/31</div><div class="ss">32%</div></div>
+      <div class="smid"><div class="slbl">Clean sheets</div><div class="bar"><div class="bv" style="width:44%"></div><div class="bg2c" style="width:56%"></div></div></div>
+      <div><div class="sg">12/29</div><div class="ssr">41%</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">10.1</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Skudd imot</div><div class="bar"><div class="bv" style="width:55%"></div><div class="bg2c" style="width:45%"></div></div></div>
+      <div><div class="sg">8.2</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">12.9</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Frispark begått</div><div class="bar"><div class="bv" style="width:61%"></div><div class="bg2c" style="width:39%"></div></div></div>
+      <div><div class="sg">8.4</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">1.65</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Gule kort</div><div class="bar"><div class="bv" style="width:68%"></div><div class="bg2c" style="width:32%"></div></div></div>
+      <div><div class="sg">0.76</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">37.5</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Interceptions</div><div class="bar"><div class="bv" style="width:56%"></div><div class="bg2c" style="width:44%"></div></div></div>
+      <div><div class="sg">28.9</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">18.2</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Ryddinger</div><div class="bar"><div class="bv" style="width:65%"></div><div class="bg2c" style="width:35%"></div></div></div>
+      <div><div class="sg">9.8</div><div class="ssr">per kamp</div></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="ins-label">Nøkkelobs.</div>
+    <div class="ins-text">Hver gang Viking begår frispark i farlig sone gir de Glimt en mulighet fra stillestående spill. Med <strong>12.9 frispark og 1.65 gule kort per kamp</strong> — klart høyest — er disiplin Vikings største risikofaktor i denne kampen.</div>
+  </div>
+</section>
+
+<!-- SPILLESTIL -->
+<section class="section" id="spillestil">
+  <div class="sec-header">
+    <div class="sec-title">To <em>spillestiler</em></div>
+    <div class="sec-sub">Pasning, besittelse og direktespill · Eliteserien-snitt</div>
+  </div>
+
+  <div class="stat-compare-wrap">
+    <div class="stat-compare-header"><div class="sch-v">Viking FK</div><div></div><div class="sch-g">FK Bodø/Glimt</div></div>
+    <div class="stat-row">
+      <div><div class="sv">426</div><div class="ss">per kamp</div></div>
+      <div class="smid"><div class="slbl">Pasninger/kamp</div><div class="bar"><div class="bv" style="width:41%"></div><div class="bg2c" style="width:59%"></div></div></div>
+      <div><div class="sg">623</div><div class="ssr">per kamp</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">80.7%</div><div class="ss">presisjon</div></div>
+      <div class="smid"><div class="slbl">Pasningspresisjon</div><div class="bar"><div class="bv" style="width:48%"></div><div class="bg2c" style="width:52%"></div></div></div>
+      <div><div class="sg">87.7%</div><div class="ssr">presisjon</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">50.2%</div><div class="ss">besittelse</div></div>
+      <div class="smid"><div class="slbl">Ballbesittelse</div><div class="bar"><div class="bv" style="width:44%"></div><div class="bg2c" style="width:56%"></div></div></div>
+      <div><div class="sg">62.7%</div><div class="ssr">besittelse</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">3.90</div><div class="ss">pass/poss</div></div>
+      <div class="smid"><div class="slbl">Pass per besittelse</div><div class="bar"><div class="bv" style="width:38%"></div><div class="bg2c" style="width:62%"></div></div></div>
+      <div><div class="sg">6.34</div><div class="ssr">pass/poss</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">12.5%</div><div class="ss">av alle pass</div></div>
+      <div class="smid"><div class="slbl">Lange baller %</div><div class="bar"><div class="bv" style="width:65%"></div><div class="bg2c" style="width:35%"></div></div></div>
+      <div><div class="sg">6.6%</div><div class="ssr">av alle pass</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">66.8%</div><div class="ss">presisjon</div></div>
+      <div class="smid"><div class="slbl">Pass til siste tredel</div><div class="bar"><div class="bv" style="width:45%"></div><div class="bg2c" style="width:55%"></div></div></div>
+      <div><div class="sg">82.5%</div><div class="ssr">presisjon</div></div>
+    </div>
+    <div class="stat-row">
+      <div><div class="sv">10.6</div><div class="ss">PPDA</div></div>
+      <div class="smid"><div class="slbl">PPDA (press)</div><div class="bar"><div class="bv" style="width:50%"></div><div class="bg2c" style="width:50%"></div></div></div>
+      <div><div class="sg">10.7</div><div class="ssr">PPDA</div></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="ins-label">Nøkkelobs.</div>
+    <div class="ins-text">Glimt bygger tålmodig med <strong>6.34 pasninger per besittelse</strong> og 87.7% presisjon. Viking spiller med 3.90 — hurtig og direkte. To fundamentalt ulike fotballfilosofier. Interessant: begge presser nesten like intenst (PPDA ~10.6 vs 10.7).</div>
+  </div>
+</section>
+
+<!-- GLIMT EL VS CL -->
+<section class="section" id="glimt-cl">
+  <div class="sec-header">
+    <div class="sec-title">Glimt: <em>to identiteter</em></div>
+    <div class="sec-sub">Eliteserien-Glimt og CL-Glimt er ikke det samme laget</div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="twocol">
+      <div>
+        <div class="col-head" style="color:var(--g);">Glimt <span class="badge bel">Eliteserien</span> · 29 kamper</div>
+        <div class="fr"><div class="fk">Besittelse</div><div class="fval g">62.7%</div></div>
+        <div class="fr"><div class="fk">Pasninger/kamp</div><div class="fval g">623</div></div>
+        <div class="fr"><div class="fk">Pass per besittelse</div><div class="fval g">6.34</div></div>
+        <div class="fr"><div class="fk">Lange baller %</div><div class="fval g">6.6%</div></div>
+        <div class="fr"><div class="fk">Skudd imot/kamp</div><div class="fval g">8.2</div></div>
+        <div class="fr"><div class="fk">Innslupne/kamp</div><div class="fval g">0.97</div></div>
+        <div class="fr"><div class="fk">Interceptions/kamp</div><div class="fval g">28.9</div></div>
+        <div class="fr"><div class="fk">mål/kamp</div><div class="fval g">2.90</div></div>
+        <div class="fr"><div class="fk">Rekord</div><div class="fval g">21–4–4</div></div>
+      </div>
+      <div>
+        <div class="col-head" style="color:var(--cl);">Glimt <span class="badge bcl">Champions League</span> · 12 kamper</div>
+        <div class="fr"><div class="fk">Besittelse</div><div class="fval cl">45.8%</div></div>
+        <div class="fr"><div class="fk">Pasninger/kamp</div><div class="fval cl">439</div></div>
+        <div class="fr"><div class="fk">Pass per besittelse</div><div class="fval cl">4.60</div></div>
+        <div class="fr"><div class="fk">Lange baller %</div><div class="fval cl">11.2%</div></div>
+        <div class="fr"><div class="fk">Skudd imot/kamp</div><div class="fval cl">19.2</div></div>
+        <div class="fr"><div class="fk">Innslupne/kamp</div><div class="fval cl">1.83</div></div>
+        <div class="fr"><div class="fk">Interceptions/kamp</div><div class="fval cl">46.8</div></div>
+        <div class="fr"><div class="fk">Mål/kamp</div><div class="fval cl">1.83</div></div>
+        <div class="fr"><div class="fk">Rekord</div><div class="fval cl">5–3–4</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-label">Besittelse og pasninger — EL vs CL sammenligning</div>
+    <div class="chart-wrap h260">
+      <canvas id="glimtCompChart" role="img" aria-label="Bar chart comparing Glimt Eliteserien vs Champions League stats"></canvas>
+    </div>
+  </div>
+
+  <div class="insight" style="border-left-color:var(--g);">
+    <div class="ins-label">Det viktigste funnet</div>
+    <div class="ins-text">I CL satt Glimt dypt og slo på brudd mot City, Inter og Atlético — med <strong>lavere besittelse enn Viking har i Eliteserien (45.8% vs 50.2%)</strong>. De er ikke avhengige av å dominere for å vinne. CL-Glimt er vanskeligere å møte for Viking enn Eliteserien-Glimt.</div>
+  </div>
+</section>
+
+<!-- H2H -->
+<section class="section" id="h2h">
+  <div class="sec-header">
+    <div class="sec-title">Direkte<em>oppgjør</em></div>
+    <div class="sec-sub">H2H 2025 · Bortelaget vant begge kampene</div>
+  </div>
+
+  <div class="h2h-card">
+    <div class="h2h-left">
+      <div class="h2h-date">28. MAI 2025 · ASPMYRA, BODØ</div>
+      <div class="h2h-match">Glimt 2 – Viking 4 · Borteseier Viking</div>
+      <div class="h2h-detail">xG: Glimt 2.04 — Viking 1.91 · 62% besittelse Glimt · 4 kontringer Viking</div>
+    </div>
+    <div class="h2h-score" style="color:var(--v-light);">4–2</div>
+  </div>
+
+  <div class="h2h-card">
+    <div class="h2h-left">
+      <div class="h2h-date">19. JULI 2025 · VIKING STADION, STAVANGER</div>
+      <div class="h2h-match">Viking 2 – Glimt 4 · Borteseier Glimt</div>
+      <div class="h2h-detail">xG likt: 2.56 — 2.56 · 63% besittelse Glimt · 1 kontring hver</div>
+    </div>
+    <div class="h2h-score" style="color:var(--g);">4–2</div>
+  </div>
+
+  <div class="grid-3" style="margin-top:20px;">
+    <div class="card big-metric">
+      <div class="card-label">Snitt totalmål H2H</div>
+      <div class="bm-val n" style="margin-top:8px;">6.0</div>
+      <div class="bm-sub">per oppgjør</div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">Begge scorer</div>
+      <div class="bm-val n" style="margin-top:8px;">2/2</div>
+      <div class="bm-sub">100% H2H</div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">Bortelag vant</div>
+      <div class="bm-val n" style="margin-top:8px;">2/2</div>
+      <div class="bm-sub">begge 2025-oppgjør</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="ins-label">Nøkkelobs.</div>
+    <div class="ins-text">Begge 2025-oppgjørene endte 4–2 og bortelaget vant begge. Glimt hadde ballbesittelse begge ganger men tapte det første. <strong>I morgen er Viking hjemmelag — men hjemmebanefordelen har historisk telt lite i denne matchupen.</strong></div>
+  </div>
+</section>
+
+<!-- TAKTISK -->
+<section class="section" id="taktisk">
+  <div class="sec-header">
+    <div class="sec-title">Slik kan <em>Viking vinne</em></div>
+    <div class="sec-sub">Fire taktiske nøkler · Basert på data fra 72 kamper</div>
+  </div>
+
+  <div class="tact-grid">
+    <div class="tact-card">
+      <div class="tact-num">01 — Press</div>
+      <div class="tact-title">Høyt press. Tidlig.</div>
+      <div class="tact-stat">Glimts presisjon: 87.7% → 83.4% under press</div>
+      <div class="tact-body">CL-data viser at Glimt gjør feil når de presses. Men Viking begår 12.9 frispark/kamp — <strong>intensitet uten disiplin straffes.</strong></div>
+    </div>
+    <div class="tact-card">
+      <div class="tact-num">02 — Overgang</div>
+      <div class="tact-title">Kompakt blokk. Brudd.</div>
+      <div class="tact-stat">Viking: 0.97 kontringer/kamp vs Glimt: 0.59</div>
+      <div class="tact-body">I Bodø mai 2025 — borteseier 4–2 — registrerte Viking 4 kontringer. <strong>Det var oppskriften.</strong> Glimts linje er høy og sårbar bak.</div>
+    </div>
+    <div class="tact-card">
+      <div class="tact-num">03 — Identitet</div>
+      <div class="tact-title">Tving frem Eliteserien-Glimt.</div>
+      <div class="tact-stat">CL-Glimt: 45.8% ball · EL-Glimt: 62.7% ball</div>
+      <div class="tact-body">CL-Glimt som sitter dypt er <strong>vanskeligere å møte</strong> for Viking. Press tidlig — ikke inviter dem til å sette seg lavt.</div>
+    </div>
+    <div class="tact-card">
+      <div class="tact-num">04 — Tempo</div>
+      <div class="tact-title">35–45% ball. Vinne-formelen.</div>
+      <div class="tact-stat">Mot Molde (4–1): 35% · mot HamKam (1–2): 57%</div>
+      <div class="tact-body">Vikings beste kamper spilles med lite ball. <strong>Slipper Glimt til med ballen — men ikke med rom.</strong></div>
+    </div>
+  </div>
+
+  <div class="insight v">
+    <div class="ins-label">Nøkkelobs.</div>
+    <div class="ins-text">Scorer Viking innen 20 min tvinges Glimt til å jage — en rolle de ikke er komfortable med i Eliteserien. <strong>Kampens første mål avgjør retningen.</strong></div>
+  </div>
+</section>
+
+<!-- VERDICT -->
+<section class="section" id="verdict">
+  <div class="sec-header">
+    <div class="sec-title"><em>Verdict</em></div>
+    <div class="sec-sub">To scenarioer og konklusjon</div>
+  </div>
+
+  <div class="scen-grid">
+    <div class="scen a">
+      <div class="scen-tag">Scenario A — Viking vinner</div>
+      <div class="scen-title">Tidlig mål. Kompakt. Kontra.</div>
+      <div class="scen-text">Viking scorer på overgang eller fast situasjon. Glimt tvinges til å jage. Viking setter seg lavt med <strong>35–45% ball</strong> og lever på brudd. Glimts høye linje eksponeres gjentatte ganger.</div>
+    </div>
+    <div class="scen b">
+      <div class="scen-tag">Scenario B — Glimt vinner</div>
+      <div class="scen-title">Ball-kontroll. Frispark. Tålmodighet.</div>
+      <div class="scen-text">Glimt etablerer besittelse tidlig og utnytter Vikings <strong>12.9 frispark/kamp</strong> i farlige soner. Med 2.63 xG/kamp og 82.5% presisjon inn mot mål er sjansegrunnlaget alltid der.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card big-metric">
+      <div class="card-label">Over 2.5 mål — begge lag</div>
+      <div class="bm-val n" style="margin-top:8px;">74–76%</div>
+      <div class="bm-sub">av alle Eliteserien-kamper</div>
+    </div>
+    <div class="card big-metric">
+      <div class="card-label">BTTS — begge scorer</div>
+      <div class="bm-val n" style="margin-top:8px;">59–68%</div>
+      <div class="bm-sub">begge lags kamper</div>
+    </div>
+  </div>
+
+  <div class="verdict-box">
+    <div class="verdict-label">Konklusjon</div>
+    <div class="verdict-text"><strong>Glimt er statistisk favoritt</strong> — bedre xG, bedre defensiv, bedre pasningsspill. Men dette er en matchup som passer Viking bedre enn tabellen tilsier. Viking overperformerer xG konsekvent, er hjemme, og vet nøyaktig hva som fungerte i Bodø i mai 2025. <strong>Begge scorer er det mest sannsynlige enkeltutfallet.</strong> Kampens første mål avgjør alt.</div>
+  </div>
+
+  <div class="cta-row">
+    <div class="cta-text">Scenario A eller B — hva tror du?</div>
+    <div class="source">Data: Wyscout · Eigen analyse — Ask Christiansen</div>
+  </div>
+</section>
+
+<footer>
+  Viking vs Glimt · Eliteserien 2026 · Runde 4 · Analyse: Ask Christiansen · Data: Wyscout
+</footer>
+
+<script>
+// NAV
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {oversikt:0,offensiv:1,defensiv:2,spillestil:3,'glimt-cl':4,h2h:5,taktisk:6,verdict:7};
+  tabs[map[id]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const V_COLOR = 'rgba(74,130,212,0.85)';
+const G_COLOR = 'rgba(240,196,48,0.85)';
+const CL_COLOR = 'rgba(123,111,196,0.85)';
+const V_BORDER = '#4a82d4';
+const G_BORDER = '#F0C430';
+const CL_BORDER = '#7b6fc4';
+
+Chart.defaults.color = '#888888';
+Chart.defaults.borderColor = '#1e1e1e';
+Chart.defaults.font.family = "'Barlow', sans-serif";
+
+// RADAR
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Mål/kamp','xG/kamp','Kontringer','Presisjon (pass)','Def. dueller vunnet','Clean sheets %'],
+    datasets: [
+      {
+        label: 'Viking FK',
+        data: [6.6, 5.4, 9.7, 5.8, 7.0, 6.4],
+        backgroundColor: 'rgba(74,130,212,0.15)',
+        borderColor: V_BORDER,
+        borderWidth: 2,
+        pointBackgroundColor: V_BORDER,
+        pointRadius: 3
+      },
+      {
+        label: 'FK Bodø/Glimt',
+        data: [7.5, 6.9, 5.9, 8.7, 6.6, 8.2],
+        backgroundColor: 'rgba(240,196,48,0.1)',
+        borderColor: G_BORDER,
+        borderWidth: 2,
+        pointBackgroundColor: G_BORDER,
+        pointRadius: 3
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        min: 0, max: 10,
+        grid: { color: '#1e1e1e' },
+        ticks: { display: false },
+        pointLabels: { font: { size: 11, family: "'Barlow', sans-serif" }, color: '#888' }
+      }
+    }
+  }
+});
+
+// xG TREND
+new Chart(document.getElementById('xgChart'), {
+  type: 'line',
+  data: {
+    labels: ['Aug','Sep','Okt','Nov','Des','Jan','Feb','Mar','Apr'],
+    datasets: [
+      {
+        label: 'Viking xG/kamp',
+        data: [1.8, 2.1, 2.3, 1.9, null, null, null, 2.7, 3.4],
+        borderColor: V_BORDER, backgroundColor: 'rgba(74,130,212,0.08)',
+        borderWidth: 2, pointRadius: 4, tension: 0.3, fill: true, spanGaps: true
+      },
+      {
+        label: 'Glimt xG/kamp',
+        data: [2.2, 2.5, 2.8, 2.4, 1.1, 3.7, 1.3, 2.5, 3.0],
+        borderColor: G_BORDER, backgroundColor: 'rgba(240,196,48,0.06)',
+        borderWidth: 2, pointRadius: 4, tension: 0.3, fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1a1a1a' }, ticks: { font: { size: 11 } } },
+      y: { min: 0, max: 4.5, grid: { color: '#1a1a1a' }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// GLIMT EL VS CL
+new Chart(document.getElementById('glimtCompChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Besittelse %','Pass/kamp (÷10)','Pass per besittelse','Lange baller %','xG/kamp'],
+    datasets: [
+      {
+        label: 'Eliteserien',
+        data: [62.7, 62.3, 6.34, 6.6, 2.63],
+        backgroundColor: 'rgba(240,196,48,0.75)',
+        borderColor: G_BORDER, borderWidth: 1
+      },
+      {
+        label: 'Champions League',
+        data: [45.8, 43.9, 4.60, 11.2, 1.87],
+        backgroundColor: 'rgba(123,111,196,0.65)',
+        borderColor: CL_BORDER, borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1a1a1a' }, ticks: { font: { size: 11 } } },
+      y: { min: 0, grid: { color: '#1a1a1a' }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
